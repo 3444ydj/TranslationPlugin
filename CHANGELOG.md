@@ -6,6 +6,8 @@
 
 - Bug fixes.
 - Bug 修复
+- Added official upstream update check (fork only): checks the latest official release and prompts to merge upstream.
+- 新增官方上游更新检测（fork 专属）：检查官方最新版本并提示合并上游
 
 ## [3.9.4] (2026/11/29)
 

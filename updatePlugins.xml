@@ -5,8 +5,8 @@
 -->
 <plugins>
     <plugin id="cn.yiiguxing.plugin.translate.fork"
-            version="3.9.3"
-            url="https://github.com/3444ydj/TranslationPlugin/releases/download/fork-v3.9.3/TranslationPlugin-3.9.3.zip">
+            version="3.9.5"
+            url="https://github.com/3444ydj/TranslationPlugin/releases/download/fork-v3.9.5/TranslationPlugin-3.9.5.zip">
         <idea-version since-build="241"/>
         <name>Translation (fork)</name>
     </plugin>
