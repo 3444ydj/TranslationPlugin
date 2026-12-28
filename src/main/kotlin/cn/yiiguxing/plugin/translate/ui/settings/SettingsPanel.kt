@@ -5,6 +5,8 @@ import cn.yiiguxing.plugin.translate.TTSSource
 import cn.yiiguxing.plugin.translate.TranslationStates
 import cn.yiiguxing.plugin.translate.UpstreamUpdateInterval
 import cn.yiiguxing.plugin.translate.message
+import com.intellij.openapi.ui.Messages
+import java.awt.KeyboardFocusManager
 import cn.yiiguxing.plugin.translate.service.CacheService
 import cn.yiiguxing.plugin.translate.ui.SupportDialog
 import cn.yiiguxing.plugin.translate.ui.UI
@@ -19,9 +21,6 @@ import cn.yiiguxing.plugin.translate.util.concurrent.successOnUiThread
 import cn.yiiguxing.plugin.translate.wordbook.WordBookService
 import cn.yiiguxing.plugin.translate.wordbook.WordBookState
 import cn.yiiguxing.plugin.translate.update.UpstreamUpdateService
-import com.intellij.openapi.actionSystem.ActionManager
-import com.intellij.openapi.actionSystem.ActionPlaces
-import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.components.service
 import com.intellij.openapi.editor.event.DocumentEvent
 import com.intellij.openapi.editor.event.DocumentListener
@@ -30,7 +29,6 @@ import com.intellij.openapi.fileTypes.FileTypes
 import com.intellij.openapi.options.ConfigurationException
 import com.intellij.openapi.project.ProjectManager
 import com.intellij.ui.CollectionComboBoxModel
-import com.intellij.ide.DataManager
 import com.intellij.ui.EditorTextField
 import com.intellij.ui.FontComboBox
 import com.intellij.ui.JBColor
@@ -166,15 +164,17 @@ internal class SettingsPanel(
         }
 
         upstreamCheckNowButton.addActionListener {
-            // 1. 立即检查官方上游版本(手动触发, 不受开关/间隔限制)
-            service<UpstreamUpdateService>().checkNow()
-
-            // 2. 触发 IDE 原生更新检查(Help -> Check for Updates), 覆盖自定义插件仓库的 fork 升级检测
-            val action = ActionManager.getInstance().getAction("CheckForUpdate")
-            if (action != null) {
-                val context = DataManager.getInstance().getDataContext(upstreamCheckNowButton)
-                action.actionPerformed(
-                    AnActionEvent.createFromAnAction(action, null, ActionPlaces.UNKNOWN, context)
+            // 立即检查官方上游版本(手动触发, 不受开关/间隔限制);
+            // 以当前焦点窗口(即设置对话框窗口)作为弹窗父窗口:
+            // 欢迎页设置面板嵌在 Compose 窗口树里, 按钮的 window ancestor 不一定是可见的设置窗口,
+            // 直接传按钮会令弹窗被压在设置对话框后面
+            val parentWindow = KeyboardFocusManager.getCurrentKeyboardFocusManager().focusedWindow
+                ?: upstreamCheckNowButton
+            service<UpstreamUpdateService>().checkNow { content ->
+                Messages.showInfoMessage(
+                    parentWindow,
+                    content,
+                    message("upstream.update.notification.title")
                 )
             }
         }
